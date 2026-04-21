@@ -1,0 +1,578 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Apna Kirana - Online Grocery Store</title>
+    <link href="https://fonts.googleapis.com/css?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary: #2e7d32;
+            --primary-light: #60ad5e;
+            --secondary: #ff9800;
+            --bg: #f5f5f5;
+            --white: #ffffff;
+            --text: #333333;
+            --text-light: #777777;
+            --shadow: 0 2px 10px rgba(0,0,0,0.1);
+            --border: #e0e0e0;
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Poppins', sans-serif; }
+        body { background-color: var(--bg); color: var(--text); padding-bottom: 70px; }
+        a { text-decoration: none; color: inherit; }
+
+        /* Header & Nav */
+        header { background: var(--white); padding: 15px 20px; display: flex; justify-content: space-between; align-items: center; box-shadow: var(--shadow); position: sticky; top: 0; z-index: 100; }
+        .logo { font-size: 22px; font-weight: 700; color: var(--primary); display: flex; align-items: center; gap: 8px; cursor: pointer; }
+        .header-actions { display: flex; gap: 15px; align-items: center; }
+        .icon-badge { position: relative; cursor: pointer; font-size: 22px; color: var(--text); }
+        .badge { position: absolute; top: -8px; right: -8px; background: var(--secondary); color: white; font-size: 11px; padding: 2px 6px; border-radius: 10px; font-weight: bold; }
+
+        /* SPA Pages */
+        .page { display: none; padding: 15px; max-width: 1200px; margin: 0 auto; animation: fadeIn 0.3s ease; }
+        .page.active { display: block; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+        /* Banner */
+        .hero-banner { width: 100%; border-radius: 12px; overflow: hidden; margin-bottom: 20px; box-shadow: var(--shadow); position: relative; background: var(--white); display: flex; align-items: center; justify-content: center; min-height: 120px; }
+        .hero-banner img { width: 100%; height: 100%; object-fit: cover; max-height: 200px; }
+
+        /* Search & Categories */
+        .search-bar { display: flex; gap: 10px; margin-bottom: 15px; }
+        .search-bar input { flex: 1; padding: 12px; border: 1px solid var(--border); border-radius: 8px; outline: none; font-size: 14px; }
+        .categories { display: flex; overflow-x: auto; gap: 10px; padding-bottom: 10px; scrollbar-width: none; }
+        .categories::-webkit-scrollbar { display: none; }
+        .cat-chip { padding: 8px 15px; background: var(--white); border-radius: 20px; white-space: nowrap; font-size: 14px; cursor: pointer; border: 1px solid var(--border); transition: 0.2s; }
+        .cat-chip.active { background: var(--primary); color: white; border-color: var(--primary); }
+
+        /* Product Grid */
+        .product-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+        .product-card { background: var(--white); border-radius: 10px; padding: 12px; text-align: center; box-shadow: var(--shadow); display: flex; flex-direction: column; justify-content: space-between; cursor: pointer; transition: transform 0.2s; }
+        .product-card:active { transform: scale(0.98); }
+        .product-card img { width: 100%; height: 100px; object-fit: contain; margin-bottom: 8px; border-radius: 8px; }
+        .product-title { font-size: 13px; font-weight: 600; margin-bottom: 5px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; height: 38px; }
+        .product-price { font-size: 16px; font-weight: 700; color: var(--primary); margin-bottom: 8px; }
+
+        /* Buttons */
+        .btn { padding: 12px; border: none; border-radius: 25px; cursor: pointer; font-weight: 600; transition: 0.2s; width: 100%; font-size: 14px; display: flex; justify-content: center; align-items: center; gap: 8px; }
+        .btn-primary { background: var(--primary); color: white; }
+        .btn-outline { background: transparent; border: 2px solid var(--primary); color: var(--primary); }
+        .btn-whatsapp { background: #25D366; color: white; }
+
+        /* Product Detail Page */
+        .pd-image-container { background: white; padding: 20px; border-radius: 12px; text-align: center; margin-bottom: 15px; box-shadow: var(--shadow); }
+        .pd-image-container img { max-width: 100%; height: 250px; object-fit: contain; }
+        .pd-info { background: white; padding: 20px; border-radius: 12px; box-shadow: var(--shadow); margin-bottom: 100px; }
+        .pd-title { font-size: 20px; font-weight: 700; margin-bottom: 10px; }
+        .pd-price { font-size: 24px; font-weight: 700; color: var(--primary); margin-bottom: 10px; }
+        
+        .variant-chips { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 20px; }
+        .v-chip { padding: 8px 15px; border: 1px solid var(--border); border-radius: 8px; background: #fafafa; cursor: pointer; font-size: 14px; font-weight: 500; }
+        .v-chip.selected { background: var(--primary-light); color: white; border-color: var(--primary); }
+        
+        .pd-qty-wrap { display: flex; align-items: center; gap: 15px; margin-bottom: 20px; }
+        .pd-qty-btn { width: 40px; height: 40px; border-radius: 50%; border: none; background: #eee; font-size: 20px; font-weight: bold; cursor: pointer; }
+        .pd-qty-val { font-size: 18px; font-weight: 600; width: 30px; text-align: center; }
+
+        .sticky-bottom-bar { position: fixed; bottom: 0; left: 0; right: 0; background: white; padding: 15px; box-shadow: 0 -2px 10px rgba(0,0,0,0.1); display: flex; gap: 10px; z-index: 100; }
+
+        /* Cart & Checkout */
+        .cart-item { display: flex; align-items: center; background: white; padding: 12px; border-radius: 8px; margin-bottom: 12px; box-shadow: var(--shadow); }
+        .cart-item img { width: 60px; height: 60px; object-fit: cover; border-radius: 8px; margin-right: 15px; }
+        .cart-info { flex: 1; }
+        .cart-info-title { font-weight: 600; font-size: 14px; margin-bottom: 4px; }
+        .qty-controls { display: flex; align-items: center; gap: 10px; margin-top: 8px; }
+        .qty-btn { background: #f0f0f0; border: none; width: 28px; height: 28px; border-radius: 50%; cursor: pointer; font-weight: bold; font-size: 16px; }
+        .checkout-form input, .checkout-form textarea { width: 100%; padding: 12px; margin-bottom: 12px; border: 1px solid var(--border); border-radius: 8px; font-size: 14px; outline: none; }
+        .checkout-form textarea { resize: none; }
+
+        /* Empty State */
+        .empty-state { text-align: center; padding: 40px 20px; color: var(--text-light); }
+        .empty-state i { font-size: 50px; color: #ddd; margin-bottom: 15px; }
+
+        /* Mobile Bottom Nav */
+        .bottom-nav { position: fixed; bottom: 0; left: 0; right: 0; background: var(--white); display: flex; justify-content: space-around; padding: 10px 0; box-shadow: 0 -2px 10px rgba(0,0,0,0.1); z-index: 99; }
+        .nav-item { text-align: center; font-size: 12px; color: var(--text-light); width: 33%; cursor: pointer; }
+        .nav-item i { font-size: 20px; display: block; margin-bottom: 4px; }
+        .nav-item.active { color: var(--primary); font-weight: 600; }
+
+        @media (min-width: 768px) {
+            .bottom-nav { display: none; }
+            body { padding-bottom: 0; }
+            .product-grid { grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); }
+            .sticky-bottom-bar { position: relative; box-shadow: none; padding: 0; margin-top: 20px; }
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <div class="logo" onclick="navigateTo('home')"><i class="fa-solid fa-basket-shopping"></i> Apna Kirana</div>
+    <div class="header-actions">
+        <div class="icon-badge" onclick="navigateTo('cart')">
+            <i class="fa-solid fa-cart-shopping"></i>
+            <span class="badge" id="cart-count">0</span>
+        </div>
+    </div>
+</header>
+
+<div id="home" class="page active">
+    <div class="hero-banner" id="bannerContainer">
+        <img id="storeBanner" src="https://via.placeholder.com/800x200?text=Welcome+to+Apna+Kirana" alt="Store Banner" onerror="this.src='https://via.placeholder.com/800x200?text=Welcome+to+Apna+Kirana'">
+    </div>
+
+    <div class="search-bar">
+        <input type="text" id="searchInput" placeholder="Search for groceries..." oninput="filterProducts()" onkeydown="handleSearchEnter(event)">
+    </div>
+    
+    <div class="categories" id="categoryContainer">
+        <div class="cat-chip active" data-cat="All" onclick="setCategory('All')">All</div>
+        <div class="cat-chip" data-cat="Grains & Staples" onclick="setCategory('Grains & Staples')">Grains & Staples</div>
+        <div class="cat-chip" data-cat="Oil & Ghee" onclick="setCategory('Oil & Ghee')">Oil & Ghee</div>
+        <div class="cat-chip" data-cat="Masala & Spices" onclick="setCategory('Masala & Spices')">Masala & Spices</div>
+        <div class="cat-chip" data-cat="Snacks & Biscuits" onclick="setCategory('Snacks & Biscuits')">Snacks & Biscuits</div>
+        <div class="cat-chip" data-cat="Tea, Coffee & Sugar" onclick="setCategory('Tea, Coffee & Sugar')">Tea & Sugar</div>
+        <div class="cat-chip" data-cat="Dairy Products" onclick="setCategory('Dairy Products')">Dairy</div>
+        <div class="cat-chip" data-cat="Personal Care" onclick="setCategory('Personal Care')">Personal Care</div>
+    </div>
+
+    <div class="product-grid" id="productGrid">
+        <div style="grid-column: 1/-1; text-align: center; padding: 20px; color: gray;">
+            <i class="fa-solid fa-spinner fa-spin fa-2x"></i><br><br>Loading products...
+        </div>
+    </div>
+</div>
+
+<div id="product-detail" class="page">
+    <div class="pd-image-container">
+        <img id="pd-img" src="" alt="Product">
+    </div>
+    <div class="pd-info">
+        <div class="pd-title" id="pd-name">Product Name</div>
+        
+        <div class="pd-price" id="pd-price">₹0</div>
+        
+        <h4 style="margin-bottom: 8px; color: var(--text-light); font-size: 14px;">Select Size / Variant:</h4>
+        <div class="variant-chips" id="pd-variants">
+            </div>
+
+        <h4 style="margin-bottom: 10px; color: var(--text-light); font-size: 14px;">Quantity:</h4>
+        <div class="pd-qty-wrap">
+            <button class="pd-qty-btn" onclick="updatePdQty(-1)">-</button>
+            <span class="pd-qty-val" id="pd-qty">1</span>
+            <button class="pd-qty-btn" onclick="updatePdQty(1)">+</button>
+        </div>
+
+        <div class="sticky-bottom-bar" id="pd-actions">
+            </div>
+    </div>
+</div>
+
+<div id="cart" class="page">
+    <h2 style="margin-bottom: 15px; font-size: 20px;"><i class="fa-solid fa-cart-shopping"></i> Your Cart</h2>
+    <div id="cartItems"></div>
+    
+    <div id="cartSummary" style="display: none; background: white; padding: 15px; border-radius: 8px; margin-top: 20px; box-shadow: var(--shadow);">
+        <div style="display: flex; justify-content: space-between; font-size: 18px; font-weight: bold; margin-bottom: 15px;">
+            <span>Total Amount:</span>
+            <span style="color: var(--primary);">₹<span id="cartTotal">0</span></span>
+        </div>
+        <button class="btn btn-primary" onclick="document.getElementById('checkoutForm').style.display='block'; window.scrollTo(0, document.body.scrollHeight);">Proceed to Checkout</button>
+    </div>
+
+    <div id="checkoutForm" class="checkout-form" style="display: none; background: white; padding: 20px; border-radius: 8px; margin-top: 20px; box-shadow: var(--shadow); margin-bottom: 30px;">
+        <h3 style="margin-bottom: 15px; color: var(--primary); border-bottom: 1px solid #eee; padding-bottom: 10px;">Delivery Details</h3>
+        <input type="text" id="cName" placeholder="Full Name" required>
+        <input type="tel" id="cPhone" placeholder="10-digit Phone Number" maxlength="10" required>
+        <textarea id="cAddress" placeholder="Complete Delivery Address (House No, Area, Landmark)" rows="3" required></textarea>
+        <button class="btn btn-whatsapp" onclick="placeOrder()" style="font-size: 15px;">
+            <i class="fa-brands fa-whatsapp" style="font-size: 20px;"></i> Place Order via WhatsApp
+        </button>
+    </div>
+</div>
+
+<nav class="bottom-nav">
+    <div class="nav-item active" onclick="navigateTo('home')" id="nav-home"><i class="fa-solid fa-shop"></i> Store</div>
+    <div class="nav-item" onclick="navigateTo('cart')" id="nav-cart"><i class="fa-solid fa-cart-shopping"></i> Cart</div>
+</nav>
+
+<script type="module">
+// FIREBASE CONFIGURATION
+import { initializeApp } from "https://www.gstatic.com/firebasejs/9.23.0/firebase-app.js";
+import { getDatabase, ref, onValue, push, set } from "https://www.gstatic.com/firebasejs/9.23.0/firebase-database.js";
+
+const firebaseConfig = {
+    apiKey: "AIzaSyArfCEa5e0wcgAFi5Oc81RU7RJE-tulEc0",
+    authDomain: "kurud-f7179.firebaseapp.com",
+    databaseURL: "https://kurud-f7179-default-rtdb.firebaseio.com",
+    projectId: "kurud-f7179",
+    storageBucket: "kurud-f7179.firebasestorage.app",
+    messagingSenderId: "1094490953856",
+    appId: "1:1094490953856:web:5f237c899a8f9925b8ee65",
+    measurementId: "G-NXF4J5H2TK"
+};
+
+const app = initializeApp(firebaseConfig);
+const db = getDatabase(app);
+
+window.products = [];
+window.cart = JSON.parse(localStorage.getItem('apna_kirana_cart')) || [];
+window.currentCategory = 'All';
+
+// Product Detail State
+window.activeProduct = null;
+window.activeVariantIndex = 0;
+window.activeQty = 1;
+
+// --- DYNAMIC BANNER LOAD FIX ---
+function loadBanner() {
+    const bannerUrl = localStorage.getItem('bannerImage');
+    const bannerImg = document.getElementById('storeBanner');
+    // Ab check karega ki link khali toh nahi hai na.
+    if(bannerUrl && bannerUrl.trim() !== "" && bannerUrl.length > 5) {
+        bannerImg.src = bannerUrl;
+    }
+}
+loadBanner();
+
+// =========================================================
+// SMART BACK NAVIGATION SYSTEM (SPA ROUTING WITH PUSHSTATE)
+// =========================================================
+window.navigateTo = function(pageId, queryObj = {}, pushToHistory = true) {
+    // Hide all pages & navs
+    document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+    document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+
+    // Highlight active nav
+    const activeNav = document.getElementById(`nav-${pageId}`);
+    if(activeNav) activeNav.classList.add('active');
+
+    // Page Logic
+    if (pageId === 'product-detail') {
+        const pid = queryObj.id;
+        if(pid) {
+            document.getElementById('product-detail').classList.add('active');
+            renderProductDetail(pid);
+        } else {
+            return navigateTo('home');
+        }
+    } else if (pageId === 'cart') {
+        document.getElementById('cart').classList.add('active');
+        updateCartUI();
+    } else {
+        pageId = 'home';
+        document.getElementById('home').classList.add('active');
+        
+        window.currentCategory = queryObj.cat || 'All';
+        
+        // Update category active color
+        document.querySelectorAll('.cat-chip').forEach(c => {
+            if(c.getAttribute('data-cat') === window.currentCategory) {
+                c.classList.add('active');
+            } else {
+                c.classList.remove('active');
+            }
+        });
+        renderProducts();
+    }
+    
+    window.scrollTo(0, 0);
+
+    // Browser History Management
+    if(pushToHistory) {
+        const stateObj = { pageId, queryObj };
+        let hash = `#${pageId}`;
+        if(queryObj.id) hash += `?id=${queryObj.id}`;
+        if(queryObj.cat && queryObj.cat !== 'All') hash += `?cat=${encodeURIComponent(queryObj.cat)}`;
+        history.pushState(stateObj, '', hash);
+    }
+};
+
+// Catch Mobile/Browser Back Button
+window.addEventListener('popstate', (event) => {
+    if(event.state && event.state.pageId) {
+        navigateTo(event.state.pageId, event.state.queryObj, false); 
+    } else {
+        navigateTo('home', { cat: 'All' }, false);
+    }
+});
+
+// App Initialization Router
+function initNavigation() {
+    let hash = window.location.hash || '#home';
+    let pageId = 'home';
+    let queryObj = { cat: 'All' };
+    
+    if(hash.includes('#product-detail')) {
+        pageId = 'product-detail';
+        const params = new URLSearchParams(hash.split('?')[1]);
+        queryObj.id = params.get('id');
+    } else if(hash.includes('#cart')) {
+        pageId = 'cart';
+    } else if(hash.includes('#home')) {
+        pageId = 'home';
+        const params = new URLSearchParams(hash.split('?')[1]);
+        if(params && params.get('cat')) queryObj.cat = decodeURIComponent(params.get('cat'));
+    }
+
+    history.replaceState({ pageId, queryObj }, '', hash);
+    navigateTo(pageId, queryObj, false);
+}
+
+window.setCategory = function(cat) {
+    navigateTo('home', { cat: cat });
+}
+
+// --- LOAD PRODUCTS ---
+onValue(ref(db, 'products'), (snapshot) => {
+    window.products = [];
+    snapshot.forEach(child => {
+        window.products.push({ id: child.key, ...child.val() });
+    });
+    if(document.getElementById('home').classList.contains('active')) {
+        renderProducts();
+    }
+});
+
+window.renderProducts = function() {
+    const grid = document.getElementById('productGrid');
+    const search = document.getElementById('searchInput').value.toLowerCase();
+    grid.innerHTML = "";
+    
+    let filtered = window.products.filter(p => 
+        (window.currentCategory === 'All' || p.category === window.currentCategory) &&
+        p.name.toLowerCase().includes(search)
+    );
+
+    if(filtered.length === 0) {
+        grid.innerHTML = '<div style="grid-column: 1/-1; text-align: center; padding: 30px; color: var(--text-light);">No products found.</div>';
+        return;
+    }
+
+    filtered.forEach(p => {
+        let defaultPrice = p.variants && p.variants.length > 0 ? p.variants[0].price : 0;
+        let defaultUnit = p.variants && p.variants.length > 0 ? (p.variants[0].qty || '') + ' ' + p.variants[0].unit : '';
+        
+        grid.innerHTML += `
+            <div class="product-card" onclick="navigateTo('product-detail', {id: '${p.id}'})">
+                <img src="${p.image || 'https://via.placeholder.com/150'}" alt="${p.name}" onerror="this.src='https://via.placeholder.com/150'">
+                <div class="product-title">${p.name}</div>
+                <div style="font-size:12px; color:var(--text-light); margin-bottom:5px;">Starts at ${defaultUnit}</div>
+                <div class="product-price">₹${defaultPrice}</div>
+                <button class="btn btn-outline" onclick="event.stopPropagation(); navigateTo('product-detail', {id: '${p.id}'})">
+                    <i class="fa-solid fa-plus"></i> Add
+                </button>
+            </div>
+        `;
+    });
+}
+
+window.filterProducts = function() { renderProducts(); }
+
+// --- Yaha Keyboard Fix Wala Function Add Kiya Gaya Hai ---
+window.handleSearchEnter = function(event) {
+    if (event.key === 'Enter') {
+        event.target.blur(); // Enter dabane par focus hat jaega jisse keyboard hide ho jaega
+    }
+}
+// --------------------------------------------------------
+
+// --- PRODUCT DETAIL PAGE LOGIC ---
+window.renderProductDetail = function(id) {
+    const product = window.products.find(p => p.id === id);
+    if(!product) return navigateTo('home');
+
+    window.activeProduct = product;
+    window.activeVariantIndex = 0;
+    window.activeQty = 1;
+
+    document.getElementById('pd-img').src = product.image || 'https://via.placeholder.com/400';
+    document.getElementById('pd-name').innerText = product.name;
+    document.getElementById('pd-qty').innerText = window.activeQty;
+
+    const varContainer = document.getElementById('pd-variants');
+    varContainer.innerHTML = '';
+    
+    if(product.variants && product.variants.length > 0) {
+        product.variants.forEach((v, index) => {
+            let label = v.qty ? `${v.qty} ${v.unit}` : v.unit;
+            let chip = document.createElement('div');
+            chip.className = `v-chip ${index === 0 ? 'selected' : ''}`;
+            chip.innerText = label;
+            chip.onclick = () => selectVariant(index, chip);
+            varContainer.appendChild(chip);
+        });
+        updatePdPrice();
+    } else {
+        document.getElementById('pd-price').innerText = 'Price not set';
+    }
+}
+
+window.selectVariant = function(index, element) {
+    window.activeVariantIndex = index;
+    document.querySelectorAll('.v-chip').forEach(c => c.classList.remove('selected'));
+    element.classList.add('selected');
+    updatePdPrice();
+}
+
+window.updatePdPrice = function() {
+    if(!window.activeProduct || !window.activeProduct.variants) return;
+    const price = window.activeProduct.variants[window.activeVariantIndex].price;
+    document.getElementById('pd-price').innerText = `₹${price}`;
+    
+    document.getElementById('pd-actions').innerHTML = `
+        <button class="btn btn-outline" style="flex:1;" onclick="addActiveToCart()"><i class="fa-solid fa-cart-plus"></i> Add to Cart</button>
+        <button class="btn btn-whatsapp" style="flex:1;" onclick="buyNowDirect()"><i class="fa-brands fa-whatsapp"></i> Buy Now</button>
+    `;
+}
+
+window.updatePdQty = function(change) {
+    window.activeQty += change;
+    if(window.activeQty < 1) window.activeQty = 1;
+    document.getElementById('pd-qty').innerText = window.activeQty;
+}
+
+window.addActiveToCart = function() {
+    if(!window.activeProduct) return;
+    const variant = window.activeProduct.variants[window.activeVariantIndex];
+    let varLabel = variant.qty ? `${variant.qty} ${variant.unit}` : variant.unit;
+    
+    const existing = window.cart.find(c => c.id === window.activeProduct.id && c.variant.unit === variant.unit && c.variant.qty === variant.qty);
+    
+    if(existing) {
+        existing.qty += window.activeQty;
+    } else {
+        window.cart.push({
+            id: window.activeProduct.id, name: window.activeProduct.name, image: window.activeProduct.image,
+            variant: variant, varLabel: varLabel, qty: window.activeQty
+        });
+    }
+    saveCart();
+    
+    const btn = document.querySelector('#pd-actions .btn-outline');
+    btn.innerHTML = '<i class="fa-solid fa-check"></i> Added';
+    btn.classList.add('btn-primary');
+    setTimeout(() => { btn.innerHTML = '<i class="fa-solid fa-cart-plus"></i> Add to Cart'; btn.classList.remove('btn-primary'); }, 1000);
+}
+
+window.buyNowDirect = function() {
+    addActiveToCart();
+    navigateTo('cart');
+    document.getElementById('checkoutForm').style.display='block'; 
+    window.scrollTo(0, document.body.scrollHeight);
+}
+
+// --- CART LOGIC ---
+window.updateQty = function(index, change) {
+    window.cart[index].qty += change;
+    if(window.cart[index].qty <= 0) {
+        window.cart.splice(index, 1);
+    }
+    saveCart();
+}
+
+function saveCart() {
+    localStorage.setItem('apna_kirana_cart', JSON.stringify(window.cart));
+    updateCartUI();
+}
+
+function updateCartUI() {
+    const totalItems = window.cart.reduce((sum, item) => sum + item.qty, 0);
+    document.getElementById('cart-count').innerText = totalItems;
+    
+    const cartItemsContainer = document.getElementById('cartItems');
+    const cartSummary = document.getElementById('cartSummary');
+    cartItemsContainer.innerHTML = '';
+    
+    if(window.cart.length === 0) {
+        cartItemsContainer.innerHTML = `
+            <div class="empty-state">
+                <i class="fa-solid fa-cart-arrow-down"></i>
+                <h3>Your cart is empty</h3>
+                <p style="margin-top:10px;"><button class="btn btn-primary" style="width:auto; padding: 10px 20px;" onclick="navigateTo('home')">Start Shopping</button></p>
+            </div>`;
+        cartSummary.style.display = 'none';
+        document.getElementById('checkoutForm').style.display = 'none';
+        return;
+    }
+    
+    cartSummary.style.display = 'block';
+    let totalAmount = 0;
+    
+    window.cart.forEach((item, i) => {
+        const itemTotal = item.variant.price * item.qty;
+        totalAmount += itemTotal;
+        cartItemsContainer.innerHTML += `
+            <div class="cart-item">
+                <img src="${item.image || 'https://via.placeholder.com/60'}" onerror="this.src='https://via.placeholder.com/60'">
+                <div class="cart-info">
+                    <div class="cart-info-title">${item.name}</div>
+                    <div style="font-size:12px; color:var(--text-light);">${item.varLabel} - ₹${item.variant.price}/item</div>
+                    <div class="qty-controls">
+                        <button class="qty-btn" onclick="updateQty(${i}, -1)">-</button>
+                        <span style="font-weight:600; width:20px; text-align:center;">${item.qty}</span>
+                        <button class="qty-btn" onclick="updateQty(${i}, 1)">+</button>
+                    </div>
+                </div>
+                <div style="font-weight:700; font-size:16px; color:var(--primary);">₹${itemTotal}</div>
+            </div>
+        `;
+    });
+    document.getElementById('cartTotal').innerText = totalAmount;
+}
+
+// --- CHECKOUT LOGIC ---
+window.placeOrder = async function() {
+    if (window.cart.length === 0) return alert('Cart is empty!');
+    const name = document.getElementById('cName').value.trim();
+    const phone = document.getElementById('cPhone').value.trim();
+    const address = document.getElementById('cAddress').value.trim();
+    
+    if (!name || !phone || !address) return alert('Please fill all delivery details!');
+    if (phone.length < 10) return alert('Please enter a valid 10-digit phone number!');
+    
+    const btn = document.querySelector('#checkoutForm .btn-whatsapp');
+    const originalBtnText = btn.innerHTML;
+    btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Processing...';
+    
+    let total = window.cart.reduce((sum, item) => sum + (item.variant.price * item.qty), 0);
+    const orderData = {
+        name: name, phone: phone, address: address,
+        products: window.cart, total: total,
+        status: 'Pending', date: new Date().toISOString()
+    };
+    
+    try {
+        const newOrderRef = push(ref(db, 'orders'));
+        await set(newOrderRef, orderData);
+        
+        let waText = `*Store Name: Apna Kirana*\n\n*Customer Details:*\n- Name: ${name}\n- Phone: ${phone}\n- Address: ${address}\n\n*Order Details:*\n`;
+        window.cart.forEach((c, index) => {
+            waText += `${index + 1}. ${c.name}\n - Variant: ${c.varLabel}\n - Quantity: ${c.qty}\n - Price: ₹${c.variant.price}\n - Subtotal: *₹${c.variant.price * c.qty}*\n\n`;
+        });
+        waText += `*Total Amount: ₹${total}*`;
+        
+        const encodedMsg = encodeURIComponent(waText);
+        const waUrl = `https://wa.me/917440470503?text=${encodedMsg}`;
+        
+        window.cart = [];
+        saveCart();
+        document.getElementById('cName').value = '';
+        document.getElementById('cPhone').value = '';
+        document.getElementById('cAddress').value = '';
+        document.getElementById('checkoutForm').style.display = 'none';
+        btn.innerHTML = originalBtnText;
+        
+        window.location.href = waUrl;
+    } catch(error) {
+        alert("Error placing order: " + error.message);
+        btn.innerHTML = originalBtnText;
+    }
+}
+
+// Start Navigation Flow
+initNavigation();
+</script>
+</body>
+</html>
